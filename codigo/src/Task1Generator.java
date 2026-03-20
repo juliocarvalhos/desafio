@@ -1,6 +1,5 @@
 import java.io.*;
 import java.nio.file.*;
-import java.util.List;
 
 public class Task1Generator {
 
@@ -14,16 +13,21 @@ public class Task1Generator {
      * Lê serieSemDV.txt e gera serieComDV.txt com o dígito verificador calculado.
      */
     public void executar(String dirDados) throws IOException {
-        Path entrada = Paths.get(dirDados, "serieSemDV.txt");
-        Path saida = Paths.get(dirDados, "serieComDV.txt");
+        Path entrada = Paths.get(dirDados, FileNames.SERIE_SEM_DV);
+        Path saida = Paths.get(dirDados, FileNames.SERIE_COM_DV);
 
-        List<String> linhas = Files.readAllLines(entrada);
-
-        try (BufferedWriter writer = Files.newBufferedWriter(saida)) {
-            for (String linha : linhas) {
+        try (BufferedReader reader = Files.newBufferedReader(entrada);
+             BufferedWriter writer = Files.newBufferedWriter(saida)) {
+            String linha;
+            while ((linha = reader.readLine()) != null) {
                 if (linha.isBlank()) continue;
-                char dv = service.calcularDV(linha.trim());
-                writer.write(linha.trim() + "-" + dv);
+                String serie = linha.trim();
+                if (serie.length() != 14) {
+                    System.err.println("Aviso: série ignorada (tamanho inválido): \"" + serie + "\"");
+                    continue;
+                }
+                char dv = service.calcularDV(serie);
+                writer.write(serie + "-" + dv);
                 writer.newLine();
             }
         }

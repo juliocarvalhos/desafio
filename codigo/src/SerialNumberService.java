@@ -19,10 +19,11 @@ public class SerialNumberService {
     }
 
     /**
-     * Verifica se o dígito verificador de uma série completa (formato XXXX...XX-D) está correto.
+     * Verifica se o dígito verificador de uma série completa (formato XXXXXXXXXXXX-D) está correto.
+     * Formato esperado: 14 caracteres + '-' + 1 dígito verificador.
      */
     public boolean verificarDV(String serieCompleta) {
-        if (serieCompleta == null || serieCompleta.length() != 16) {
+        if (serieCompleta == null || serieCompleta.length() != 16 || serieCompleta.charAt(14) != '-') {
             return false;
         }
         String bloco = serieCompleta.substring(0, 14);
@@ -34,6 +35,9 @@ public class SerialNumberService {
      * Extrai o código do país (posições 4-6) de um número de série (completo ou sem DV).
      */
     public String extrairPais(String serie) {
+        if (serie == null || serie.length() < 7) {
+            throw new IllegalArgumentException("Série muito curta para extrair país: " + serie);
+        }
         return serie.substring(4, 7);
     }
 
@@ -42,6 +46,9 @@ public class SerialNumberService {
      * A: Automóvel, M: Motocicleta, C: Caminhão
      */
     public char extrairTipo(String serie) {
+        if (serie == null || serie.length() < 10) {
+            throw new IllegalArgumentException("Série muito curta para extrair tipo: " + serie);
+        }
         return serie.charAt(9);
     }
 }

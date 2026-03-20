@@ -1,6 +1,5 @@
 import java.io.*;
 import java.nio.file.*;
-import java.util.List;
 
 public class Task2Verifier {
 
@@ -15,13 +14,13 @@ public class Task2Verifier {
      * ao lado de cada número de série, indicando se o dígito verificador é válido.
      */
     public void executar(String dirDados) throws IOException {
-        Path entrada = Paths.get(dirDados, "serieParaVerificar.txt");
-        Path saida = Paths.get(dirDados, "serieVerificada.txt");
+        Path entrada = Paths.get(dirDados, FileNames.SERIE_PARA_VERIFICAR);
+        Path saida = Paths.get(dirDados, FileNames.SERIE_VERIFICADA);
 
-        List<String> linhas = Files.readAllLines(entrada);
-
-        try (BufferedWriter writer = Files.newBufferedWriter(saida)) {
-            for (String linha : linhas) {
+        try (BufferedReader reader = Files.newBufferedReader(entrada);
+             BufferedWriter writer = Files.newBufferedWriter(saida)) {
+            String linha;
+            while ((linha = reader.readLine()) != null) {
                 if (linha.isBlank()) continue;
                 String serie = linha.trim();
                 String resultado = service.verificarDV(serie) ? "verdadeiro" : "falso";

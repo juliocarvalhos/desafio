@@ -21,7 +21,8 @@ codigo/
     Task2Verifier.java         - Tarefa 2
     Task3Report.java           - Tarefa 3
   test/
-    SerialNumberServiceTest.java - Testes unitários (sem dependências externas)
+    SerialNumberServiceTest.java - Testes unitários de SerialNumberService
+    TasksTest.java               - Testes de integração das três Tasks
 
 dados/
   serieSemDV.txt               - Entrada Tarefa 1
@@ -67,12 +68,34 @@ Os arquivos de saída serão gerados na mesma pasta dos arquivos de entrada.
 
 ## Como Executar os Testes
 
+Compilar todos os fontes e testes:
+
 ```bash
-javac -cp out -d out_test codigo/src/SerialNumberService.java codigo/test/SerialNumberServiceTest.java
-java -cp out:out_test SerialNumberServiceTest
+mkdir -p out_test
+javac -d out_test codigo/src/*.java codigo/test/*.java
+```
+
+Rodar testes unitários (`SerialNumberService`):
+
+```bash
+java -cp out_test SerialNumberServiceTest
+```
+
+Rodar testes de integração das Tasks:
+
+```bash
+java -cp out_test TasksTest
 ```
 
 > No Windows, substitua `:` por `;` no classpath.
+
+## Decisões de Projeto
+
+**Ferramenta de build:** O uso de Gradle foi considerado e descartado. Além de o enunciado solicitar evitar dependências externas que dificultem compilação e execução, o custo de infraestrutura é desproporcional ao projeto: entrariam no repositório o wrapper (`gradlew`, `gradlew.bat`, `gradle-wrapper.jar`), arquivos de configuração (`build.gradle`, `settings.gradle`) e, na primeira execução, seria necessário baixar ~120 MB do Gradle distribution e as dependências via rede. O fluxo de compilação passaria de dois comandos `javac`/`java` para `./gradlew build`, exigindo internet e adicionando atrito para qualquer pessoa que queira avaliar ou rodar o projeto. A compilação já é trivial sem nenhuma ferramenta de build.
+
+**Framework de testes:** A restrição do enunciado sobre dependências externas aplica-se tecnicamente à solução, não aos testes; JUnit poderia ser usado nos testes sem violar o requisito. No entanto, adotar JUnit sem Gradle significaria gerenciar o jar manualmente; adotar Gradle para gerenciar JUnit traria o custo descrito acima. O ganho (eliminação de ~150 linhas de helpers de asserção) não compensa a fricção adicionada para quem precisa compilar e avaliar. Com apenas o JDK, os testes compilam e rodam com um único par de comandos `javac`/`java`, sem dependência de rede ou ferramenta externa.
+
+**Injeção de dependência:** As Tasks recebem o `SerialNumberService` pelo construtor em vez de instanciá-lo internamente. Isso permite testar cada Task isoladamente e foi o que viabilizou os testes de integração sem necessidade de mocks.
 
 ## Algoritmo do Dígito Verificador
 

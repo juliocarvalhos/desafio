@@ -7,12 +7,31 @@ public class SerialNumberServiceTest {
     private static int passed = 0;
     private static int failed = 0;
 
+    @FunctionalInterface
+    private interface TestRunnable {
+        void run() throws Exception;
+    }
+
+    private static void runTest(String nome, TestRunnable teste) {
+        try {
+            teste.run();
+            System.out.println("[OK] " + nome);
+            passed++;
+        } catch (AssertionError e) {
+            System.out.println("[FALHA] " + nome + " — " + e.getMessage());
+            failed++;
+        } catch (Exception e) {
+            System.out.println("[ERRO] " + nome + " — exceção inesperada: " + e);
+            failed++;
+        }
+    }
+
     public static void main(String[] args) {
         SerialNumberServiceTest tests = new SerialNumberServiceTest();
-        tests.testarCalcularDV();
-        tests.testarVerificarDV();
-        tests.testarExtrairPais();
-        tests.testarExtrairTipo();
+        runTest("calcularDV_exemplosDoEnunciado",  tests::testarCalcularDV);
+        runTest("verificarDV_validosEInvalidos",   tests::testarVerificarDV);
+        runTest("extrairPais_siglas",              tests::testarExtrairPais);
+        runTest("extrairTipo_tiposConhecidos",     tests::testarExtrairTipo);
 
         System.out.println("\nResultado: " + passed + " passou(ram), " + failed + " falhou(ram).");
         if (failed > 0) System.exit(1);
@@ -69,42 +88,22 @@ public class SerialNumberServiceTest {
     // --- Helpers de asserção ---
 
     private static void assertEquals(char esperado, char real, String descricao) {
-        if (esperado == real) {
-            System.out.println("[OK] " + descricao);
-            passed++;
-        } else {
-            System.out.println("[FALHA] " + descricao + " — esperado: '" + esperado + "', obtido: '" + real + "'");
-            failed++;
-        }
+        if (esperado != real)
+            throw new AssertionError(descricao + " — esperado: '" + esperado + "', obtido: '" + real + "'");
     }
 
     private static void assertEquals(String esperado, String real, String descricao) {
-        if (esperado.equals(real)) {
-            System.out.println("[OK] " + descricao);
-            passed++;
-        } else {
-            System.out.println("[FALHA] " + descricao + " — esperado: \"" + esperado + "\", obtido: \"" + real + "\"");
-            failed++;
-        }
+        if (!esperado.equals(real))
+            throw new AssertionError(descricao + " — esperado: \"" + esperado + "\", obtido: \"" + real + "\"");
     }
 
     private static void assertTrue(boolean condicao, String descricao) {
-        if (condicao) {
-            System.out.println("[OK] " + descricao);
-            passed++;
-        } else {
-            System.out.println("[FALHA] " + descricao + " — esperado: true");
-            failed++;
-        }
+        if (!condicao)
+            throw new AssertionError(descricao + " — esperado: true");
     }
 
     private static void assertFalse(boolean condicao, String descricao) {
-        if (!condicao) {
-            System.out.println("[OK] " + descricao);
-            passed++;
-        } else {
-            System.out.println("[FALHA] " + descricao + " — esperado: false");
-            failed++;
-        }
+        if (condicao)
+            throw new AssertionError(descricao + " — esperado: false");
     }
 }
