@@ -2,6 +2,22 @@ public class SerialNumberService {
 
     private static final String HEX_CHARS = "0123456789ABCDEF";
 
+    private static final java.util.regex.Pattern FORMATO_SEM_DV =
+            java.util.regex.Pattern.compile("\\d{4}[A-Z]{3}XX[AMC]\\d{4}");
+
+    private static final java.util.regex.Pattern FORMATO_COM_DV =
+            java.util.regex.Pattern.compile("\\d{4}[A-Z]{3}XX[AMC]\\d{4}-[0-9A-F]");
+
+    /** Retorna true se a string corresponde ao formato de série sem dígito verificador. */
+    public boolean validarFormatoSemDV(String serie) {
+        return serie != null && FORMATO_SEM_DV.matcher(serie).matches();
+    }
+
+    /** Retorna true se a string corresponde ao formato de série completa (com dígito verificador). */
+    public boolean validarFormatoComDV(String serie) {
+        return serie != null && FORMATO_COM_DV.matcher(serie).matches();
+    }
+
     /**
      * Calcula o dígito verificador de um bloco principal de 14 caracteres.
      * Soma os valores ASCII de cada caractere, divide por 16 e usa o resto

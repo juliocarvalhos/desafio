@@ -50,6 +50,8 @@ public class TasksTest {
         runTest("task3_siglaDesconhecidaUsaPropriasSigla",    tests::task3_siglaDesconhecidaUsaPropriasSigla);
         runTest("task3_semAutomoveis",                       tests::task3_semAutomoveis);
 
+        runTest("task2_ignoraSerieComFormatoInvalido",        tests::task2_ignoraSerieComFormatoInvalido);
+
         runTest("task1_ignoraSerieComTamanhoErrado",         tests::task1_ignoraSerieComTamanhoErrado);
         runTest("task1_arquivoVazio",                        tests::task1_arquivoVazio);
         runTest("task2_arquivoVazio",                        tests::task2_arquivoVazio);
@@ -269,6 +271,20 @@ public class TasksTest {
     // =========================================================
     // Testes de entrada malformada
     // =========================================================
+
+    private void task2_ignoraSerieComFormatoInvalido() throws Exception {
+        Path dir = tmpDir();
+        escreverArquivo(dir, FileNames.SERIE_PARA_VERIFICAR,
+                "INVALIDA",              // formato incorreto — deve ser ignorada
+                "2122BRAXXA3348-F");     // válida — deve ser processada
+
+        new Task2Verifier(new SerialNumberService()).executar(dir.toString());
+
+        List<String> linhas = lerSaida(dir, FileNames.SERIE_VERIFICADA);
+        assertEquals(1, linhas.size(), "task2_formatoInvalido: apenas 1 linha na saída");
+        assertEquals("2122BRAXXA3348-F verdadeiro", linhas.get(0), "task2_formatoInvalido: linha válida processada");
+        deleteTmpDir(dir);
+    }
 
     private void task1_ignoraSerieComTamanhoErrado() throws Exception {
         Path dir = tmpDir();

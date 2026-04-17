@@ -1,4 +1,5 @@
 import java.io.*;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 
 public class Task2Verifier {
@@ -17,12 +18,16 @@ public class Task2Verifier {
         Path entrada = Paths.get(dirDados, FileNames.SERIE_PARA_VERIFICAR);
         Path saida = Paths.get(dirDados, FileNames.SERIE_VERIFICADA);
 
-        try (BufferedReader reader = Files.newBufferedReader(entrada);
-             BufferedWriter writer = Files.newBufferedWriter(saida)) {
+        try (BufferedReader reader = Files.newBufferedReader(entrada, StandardCharsets.UTF_8);
+             BufferedWriter writer = Files.newBufferedWriter(saida, StandardCharsets.UTF_8)) {
             String linha;
             while ((linha = reader.readLine()) != null) {
                 if (linha.isBlank()) continue;
                 String serie = linha.trim();
+                if (!service.validarFormatoComDV(serie)) {
+                    System.err.println("Aviso: série ignorada (formato inválido): \"" + serie + "\"");
+                    continue;
+                }
                 String resultado = service.verificarDV(serie) ? "verdadeiro" : "falso";
                 writer.write(serie + " " + resultado);
                 writer.newLine();

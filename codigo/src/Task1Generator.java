@@ -1,4 +1,5 @@
 import java.io.*;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 
 public class Task1Generator {
@@ -16,14 +17,14 @@ public class Task1Generator {
         Path entrada = Paths.get(dirDados, FileNames.SERIE_SEM_DV);
         Path saida = Paths.get(dirDados, FileNames.SERIE_COM_DV);
 
-        try (BufferedReader reader = Files.newBufferedReader(entrada);
-             BufferedWriter writer = Files.newBufferedWriter(saida)) {
+        try (BufferedReader reader = Files.newBufferedReader(entrada, StandardCharsets.UTF_8);
+             BufferedWriter writer = Files.newBufferedWriter(saida, StandardCharsets.UTF_8)) {
             String linha;
             while ((linha = reader.readLine()) != null) {
                 if (linha.isBlank()) continue;
                 String serie = linha.trim();
-                if (serie.length() != 14) {
-                    System.err.println("Aviso: série ignorada (tamanho inválido): \"" + serie + "\"");
+                if (!service.validarFormatoSemDV(serie)) {
+                    System.err.println("Aviso: série ignorada (formato inválido): \"" + serie + "\"");
                     continue;
                 }
                 char dv = service.calcularDV(serie);

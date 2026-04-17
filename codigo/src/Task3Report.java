@@ -1,4 +1,5 @@
 import java.io.*;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.HashMap;
 import java.util.Map;
@@ -26,7 +27,7 @@ public class Task3Report {
 
         // Conta automóveis por nome do país (resolve sigla imediatamente), ordenado pelo nome
         Map<String, Integer> contagemPorNome = new TreeMap<>();
-        try (BufferedReader reader = Files.newBufferedReader(entradaSeries)) {
+        try (BufferedReader reader = Files.newBufferedReader(entradaSeries, StandardCharsets.UTF_8)) {
             String linha;
             while ((linha = reader.readLine()) != null) {
                 if (linha.isBlank()) continue;
@@ -39,7 +40,7 @@ public class Task3Report {
         }
 
         // Gera arquivo de saída
-        try (BufferedWriter writer = Files.newBufferedWriter(saida)) {
+        try (BufferedWriter writer = Files.newBufferedWriter(saida, StandardCharsets.UTF_8)) {
             for (Map.Entry<String, Integer> entry : contagemPorNome.entrySet()) {
                 writer.write(entry.getKey() + "-" + entry.getValue());
                 writer.newLine();
@@ -51,7 +52,7 @@ public class Task3Report {
 
     private Map<String, String> carregarPaises(Path arquivo) throws IOException {
         Map<String, String> mapa = new HashMap<>();
-        try (BufferedReader reader = Files.newBufferedReader(arquivo)) {
+        try (BufferedReader reader = Files.newBufferedReader(arquivo, StandardCharsets.UTF_8)) {
             reader.readLine(); // pula cabeçalho ("Alpha-3 code;English short name")
             String linha;
             while ((linha = reader.readLine()) != null) {
